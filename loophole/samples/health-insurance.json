@@ -1,0 +1,273 @@
+{
+ "title": "Arogya Shield Health Policy",
+ "kind": "Insurance policy",
+ "parties": [
+  "Policyholder",
+  "Company"
+ ],
+ "facts": [
+  {
+   "name": "bill",
+   "label": "Hospital bill claimed",
+   "type": "number",
+   "unit": "₹",
+   "max": 2000000.0,
+   "typical": "80000",
+   "controlled_by": "Policyholder",
+   "splittable": true
+  },
+  {
+   "name": "room_rent",
+   "label": "Room rent per day",
+   "type": "number",
+   "unit": "₹",
+   "max": 25000.0,
+   "typical": "4000",
+   "controlled_by": "Policyholder"
+  },
+  {
+   "name": "age",
+   "label": "Age",
+   "type": "number",
+   "unit": "years",
+   "max": 100.0,
+   "typical": "40"
+  },
+  {
+   "name": "cover_days",
+   "label": "Days since the policy began",
+   "type": "number",
+   "unit": "days",
+   "max": 3650.0,
+   "typical": "1500"
+  },
+  {
+   "name": "cause",
+   "label": "Reason for treatment",
+   "type": "choice",
+   "choices": [
+    "New illness",
+    "Accident",
+    "Pre-existing diabetes",
+    "Other pre-existing disease"
+   ],
+   "typical": "New illness"
+  },
+  {
+   "name": "hours",
+   "label": "Time in hospital",
+   "type": "number",
+   "unit": "hours",
+   "max": 1000.0,
+   "typical": "48"
+  },
+  {
+   "name": "day_care",
+   "label": "Day-care procedure",
+   "type": "boolean",
+   "typical": "false"
+  },
+  {
+   "name": "papers_day",
+   "label": "Claim papers sent, days after discharge",
+   "type": "number",
+   "unit": "days",
+   "max": 120.0,
+   "typical": "7",
+   "controlled_by": "Policyholder"
+  }
+ ],
+ "outcomes": [
+  {
+   "name": "covered",
+   "label": "Illness covered",
+   "type": "boolean",
+   "party": "Policyholder",
+   "better": "higher",
+   "default": "true"
+  },
+  {
+   "name": "stay_counts",
+   "label": "Hospital stay counts",
+   "type": "boolean",
+   "party": "Policyholder",
+   "better": "higher"
+  },
+  {
+   "name": "on_time",
+   "label": "Claim papers accepted",
+   "type": "boolean",
+   "party": "Policyholder",
+   "better": "higher"
+  },
+  {
+   "name": "room_share",
+   "label": "Share of the bill left after the room rule",
+   "type": "number",
+   "unit": "%",
+   "party": "Policyholder",
+   "better": "higher"
+  },
+  {
+   "name": "co_pay",
+   "label": "Share the Policyholder bears",
+   "type": "number",
+   "unit": "%",
+   "party": "Policyholder",
+   "better": "lower",
+   "default": "0"
+  },
+  {
+   "name": "payout",
+   "label": "Claim paid",
+   "type": "number",
+   "unit": "₹",
+   "party": "Policyholder",
+   "better": "higher"
+  }
+ ],
+ "rules": [
+  {
+   "id": "R1",
+   "clause": "5",
+   "quote": "No illness is covered during the first 30 days of the policy",
+   "title": "30-day waiting period",
+   "when": "cover_days <= 30 and cause != 'Accident'",
+   "outcome": "covered",
+   "value": "false"
+  },
+  {
+   "id": "R2",
+   "clause": "6",
+   "quote": "Pre-existing diseases are covered only after three years of continuous cover",
+   "title": "Three-year wait for pre-existing disease",
+   "when": "cause in ('Pre-existing diabetes', 'Other pre-existing disease') and cover_days <= 1095",
+   "outcome": "covered",
+   "value": "false"
+  },
+  {
+   "id": "R3",
+   "clause": "7",
+   "quote": "including diabetes that existed before the policy, is covered from the first day",
+   "title": "Diabetes covered from day one",
+   "when": "cause == 'Pre-existing diabetes'",
+   "outcome": "covered",
+   "value": "true"
+  },
+  {
+   "id": "R4",
+   "clause": "8",
+   "quote": "must be in hospital for at least 24 hours",
+   "title": "Needs 24 hours in hospital",
+   "when": "hours < 24",
+   "outcome": "stay_counts",
+   "value": "false"
+  },
+  {
+   "id": "R5",
+   "clause": "8",
+   "quote": "must be in hospital for at least 24 hours",
+   "title": "24 hours is enough",
+   "when": "hours >= 24",
+   "outcome": "stay_counts",
+   "value": "true"
+  },
+  {
+   "id": "R6",
+   "clause": "8",
+   "quote": "except for a day-care procedure",
+   "title": "Day-care needs no 24 hours",
+   "when": "day_care",
+   "outcome": "stay_counts",
+   "value": "true",
+   "overrides": [
+    "R4"
+   ]
+  },
+  {
+   "id": "R7",
+   "clause": "9",
+   "quote": "Claim papers sent within 15 days of discharge are accepted",
+   "title": "Papers within 15 days accepted",
+   "when": "papers_day <= 15",
+   "outcome": "on_time",
+   "value": "true"
+  },
+  {
+   "id": "R8",
+   "clause": "10",
+   "quote": "Claim papers sent more than 30 days after discharge are rejected",
+   "title": "Papers after 30 days rejected",
+   "when": "papers_day > 30",
+   "outcome": "on_time",
+   "value": "false"
+  },
+  {
+   "id": "R9",
+   "clause": "3",
+   "quote": "Room rent is covered up to ₹5,000 per day",
+   "title": "Room within the limit",
+   "when": "room_rent <= 5000",
+   "outcome": "room_share",
+   "value": "100"
+  },
+  {
+   "id": "R10",
+   "clause": "3",
+   "quote": "the Company pays 70% of the entire bill",
+   "title": "Costlier room cuts the whole claim",
+   "when": "room_rent > 5000",
+   "outcome": "room_share",
+   "value": "70"
+  },
+  {
+   "id": "R11",
+   "clause": "4",
+   "quote": "aged above 60 years bears 20% of every claim",
+   "title": "Over-60s pay a fifth",
+   "when": "age > 60",
+   "outcome": "co_pay",
+   "value": "20"
+  },
+  {
+   "id": "R12",
+   "clause": "2",
+   "quote": "up to ₹2,00,000 for any one claim",
+   "title": "Claim paid up to ₹2 lakh",
+   "when": "covered and stay_counts and on_time",
+   "outcome": "payout",
+   "value": "min(bill * room_share / 100, 200000) * (100 - co_pay) / 100"
+  },
+  {
+   "id": "R13",
+   "clause": "2",
+   "quote": "It pays nothing for a claim that fails a condition",
+   "title": "Nothing for a claim that fails",
+   "when": "not (covered and stay_counts and on_time)",
+   "outcome": "payout",
+   "value": "0"
+  }
+ ],
+ "expectations": [
+  {
+   "fact": "cover_days",
+   "outcome": "payout",
+   "direction": "up",
+   "why": "Staying insured longer should never reduce a claim"
+  }
+ ],
+ "skipped": [
+  {
+   "clause": "1",
+   "why": "Introduction"
+  },
+  {
+   "clause": "11",
+   "why": "Leaves it to the Company's judgement"
+  },
+  {
+   "clause": "12",
+   "why": "Points to a list kept elsewhere"
+  }
+ ]
+}

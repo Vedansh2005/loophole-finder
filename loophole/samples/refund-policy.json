@@ -1,0 +1,204 @@
+{
+ "title": "Kartly Returns and Refunds",
+ "kind": "Refund policy",
+ "parties": [
+  "Customer",
+  "Kartly"
+ ],
+ "facts": [
+  {
+   "name": "days",
+   "label": "Days since delivery",
+   "type": "number",
+   "unit": "days",
+   "max": 500.0,
+   "typical": "10",
+   "controlled_by": "Customer"
+  },
+  {
+   "name": "on_sale",
+   "label": "Bought on sale",
+   "type": "boolean",
+   "typical": "false"
+  },
+  {
+   "name": "faulty",
+   "label": "Says the item is faulty",
+   "type": "boolean",
+   "typical": "false",
+   "controlled_by": "Customer",
+   "self_declared": true
+  },
+  {
+   "name": "order_value",
+   "label": "Order value",
+   "type": "number",
+   "unit": "₹",
+   "max": 200000.0,
+   "typical": "2500",
+   "controlled_by": "Customer",
+   "splittable": true
+  }
+ ],
+ "outcomes": [
+  {
+   "name": "result",
+   "label": "What the customer gets",
+   "type": "choice",
+   "choices": [
+    "No return",
+    "Store credit",
+    "Full refund"
+   ],
+   "party": "Customer",
+   "better": "higher"
+  },
+  {
+   "name": "restocking",
+   "label": "Restocking fee",
+   "type": "number",
+   "unit": "₹",
+   "party": "Customer",
+   "better": "lower",
+   "default": "0"
+  },
+  {
+   "name": "shipping",
+   "label": "Return shipping fee",
+   "type": "number",
+   "unit": "₹",
+   "party": "Customer",
+   "better": "lower"
+  },
+  {
+   "name": "sent_back",
+   "label": "Amount sent back",
+   "type": "number",
+   "unit": "₹",
+   "party": "Customer",
+   "better": "higher"
+  }
+ ],
+ "rules": [
+  {
+   "id": "R1",
+   "clause": "1",
+   "quote": "within 30 days of delivery for a full refund",
+   "title": "Full refund within 30 days",
+   "when": "days <= 30",
+   "outcome": "result",
+   "value": "'Full refund'"
+  },
+  {
+   "id": "R2",
+   "clause": "2",
+   "quote": "between 30 and 45 days after delivery receive store credit",
+   "title": "Store credit from 30 to 45 days",
+   "when": "days >= 30 and days <= 45",
+   "outcome": "result",
+   "value": "'Store credit'"
+  },
+  {
+   "id": "R3",
+   "clause": "3",
+   "quote": "are final and cannot be returned",
+   "title": "Sale items are final",
+   "when": "on_sale",
+   "outcome": "result",
+   "value": "'No return'",
+   "overrides": [
+    "R1",
+    "R2"
+   ]
+  },
+  {
+   "id": "R4",
+   "clause": "4",
+   "quote": "Faulty items may be returned within one year of delivery for a full refund",
+   "title": "Faulty items refunded for a year",
+   "when": "faulty and days <= 365",
+   "outcome": "result",
+   "value": "'Full refund'",
+   "overrides": [
+    "R1",
+    "R2"
+   ]
+  },
+  {
+   "id": "R5",
+   "clause": "5",
+   "quote": "No returns are accepted after 45 days",
+   "title": "Nothing after 45 days",
+   "when": "days > 45",
+   "outcome": "result",
+   "value": "'No return'"
+  },
+  {
+   "id": "R6",
+   "clause": "6",
+   "quote": "carry a restocking fee of 10% when returned",
+   "title": "Restocking fee above ₹5,000",
+   "when": "order_value > 5000",
+   "outcome": "restocking",
+   "value": "order_value * 0.1"
+  },
+  {
+   "id": "R7",
+   "clause": "7",
+   "quote": "The customer pays ₹99 for return shipping",
+   "title": "₹99 return shipping",
+   "outcome": "shipping",
+   "value": "99"
+  },
+  {
+   "id": "R8",
+   "clause": "7",
+   "quote": "This is waived for faulty items",
+   "title": "Free return for faulty items",
+   "when": "faulty",
+   "outcome": "shipping",
+   "value": "0",
+   "overrides": [
+    "R7"
+   ]
+  },
+  {
+   "id": "R9",
+   "clause": "8",
+   "quote": "the price paid less any restocking fee and return shipping",
+   "title": "Price less fees is sent back",
+   "when": "result != 'No return'",
+   "outcome": "sent_back",
+   "value": "max(order_value - restocking - shipping, 0)"
+  },
+  {
+   "id": "R10",
+   "clause": "8",
+   "quote": "Nothing is sent back for a return we cannot accept",
+   "title": "Nothing for a refused return",
+   "when": "result == 'No return'",
+   "outcome": "sent_back",
+   "value": "0"
+  }
+ ],
+ "assumptions": [
+  {
+   "expr": "order_value >= 1",
+   "why": "An order costs something"
+  }
+ ],
+ "skipped": [
+  {
+   "clause": "9",
+   "why": "Says how the reason is given; used to mark the reason as self-declared"
+  },
+  {
+   "clause": "10",
+   "why": "Timing without a number"
+  },
+  {
+   "clause": "11",
+   "why": "Lets Kartly change the policy; nothing to calculate"
+  }
+ ]
+}

@@ -1,0 +1,239 @@
+{
+ "title": "Corvid Cloud Service Agreement",
+ "kind": "Service contract",
+ "parties": [
+  "Customer",
+  "Corvid"
+ ],
+ "facts": [
+  {
+   "name": "outage",
+   "label": "Minutes the service was down",
+   "type": "number",
+   "unit": "minutes",
+   "max": 43200.0,
+   "typical": "20"
+  },
+  {
+   "name": "planned",
+   "label": "Minutes Corvid calls planned maintenance",
+   "type": "number",
+   "unit": "minutes",
+   "max": 43200.0,
+   "typical": "0",
+   "controlled_by": "Corvid"
+  },
+  {
+   "name": "report_day",
+   "label": "Availability report issued, days after month end",
+   "type": "number",
+   "unit": "days",
+   "min": 1.0,
+   "max": 15.0,
+   "typical": "3",
+   "controlled_by": "Corvid"
+  },
+  {
+   "name": "claim_day",
+   "label": "Claim filed, days after month end",
+   "type": "number",
+   "unit": "days",
+   "max": 60.0,
+   "typical": "5",
+   "controlled_by": "Customer"
+  },
+  {
+   "name": "price_notice",
+   "label": "New price announced, days before renewal",
+   "type": "number",
+   "unit": "days",
+   "min": 1.0,
+   "max": 365.0,
+   "typical": "90",
+   "controlled_by": "Corvid"
+  },
+  {
+   "name": "cancel_notice",
+   "label": "Cancellation sent, days before renewal",
+   "type": "number",
+   "unit": "days",
+   "max": 365.0,
+   "typical": "70",
+   "controlled_by": "Customer"
+  }
+ ],
+ "outcomes": [
+  {
+   "name": "availability",
+   "label": "Availability counted",
+   "type": "number",
+   "unit": "%",
+   "party": "Customer",
+   "better": "higher"
+  },
+  {
+   "name": "tier",
+   "label": "Credit earned",
+   "type": "number",
+   "unit": "%",
+   "party": "Customer",
+   "better": "higher"
+  },
+  {
+   "name": "claim_ok",
+   "label": "Claim valid",
+   "type": "boolean",
+   "party": "Customer",
+   "better": "higher"
+  },
+  {
+   "name": "credit",
+   "label": "Monthly fee given back",
+   "type": "number",
+   "unit": "%",
+   "party": "Customer",
+   "better": "higher"
+  },
+  {
+   "name": "can_leave",
+   "label": "Customer can cancel after seeing the new price",
+   "type": "boolean",
+   "party": "Customer",
+   "better": "higher"
+  }
+ ],
+ "rules": [
+  {
+   "id": "R1",
+   "clause": "2",
+   "quote": "Planned maintenance is not counted as downtime",
+   "title": "Only unplanned downtime counts",
+   "outcome": "availability",
+   "value": "100 - (outage - planned) * 100 / 43200"
+  },
+  {
+   "id": "R2",
+   "clause": "3",
+   "quote": "below 99.9% but at least 99%",
+   "title": "10% credit from 99% to 99.9%",
+   "when": "availability < 99.9 and availability >= 99",
+   "outcome": "tier",
+   "value": "10"
+  },
+  {
+   "id": "R3",
+   "clause": "4",
+   "quote": "below 99% and above 95%",
+   "title": "25% credit from 95% to 99%",
+   "when": "availability < 99 and availability > 95",
+   "outcome": "tier",
+   "value": "25"
+  },
+  {
+   "id": "R4",
+   "clause": "5",
+   "quote": "below 95%, the credit is 50%",
+   "title": "50% credit below 95%",
+   "when": "availability < 95",
+   "outcome": "tier",
+   "value": "50"
+  },
+  {
+   "id": "R5",
+   "clause": "1",
+   "quote": "available for at least 99.9% of each month",
+   "title": "No credit when the promise is kept",
+   "when": "availability >= 99.9",
+   "outcome": "tier",
+   "value": "0"
+  },
+  {
+   "id": "R6",
+   "clause": "6",
+   "quote": "files a claim within 7 days after the month ends and attaches the availability report",
+   "title": "Claim within 7 days, with the report",
+   "when": "claim_day <= 7 and claim_day >= report_day",
+   "outcome": "claim_ok",
+   "value": "true"
+  },
+  {
+   "id": "R7",
+   "clause": "6",
+   "quote": "Late or incomplete claims earn nothing",
+   "title": "Late or incomplete claims fail",
+   "when": "claim_day > 7 or claim_day < report_day",
+   "outcome": "claim_ok",
+   "value": "false"
+  },
+  {
+   "id": "R8",
+   "clause": "6",
+   "quote": "A credit is given only if the Customer files a claim",
+   "title": "Credit given on a valid claim",
+   "when": "claim_ok",
+   "outcome": "credit",
+   "value": "tier"
+  },
+  {
+   "id": "R9",
+   "clause": "6",
+   "quote": "Late or incomplete claims earn nothing",
+   "title": "No valid claim, no credit",
+   "when": "not claim_ok",
+   "outcome": "credit",
+   "value": "0"
+  },
+  {
+   "id": "R10",
+   "clause": "8",
+   "quote": "unless the Customer cancels at least 60 days before the renewal date",
+   "title": "Can cancel in time, knowing the price",
+   "when": "cancel_notice >= 60 and cancel_notice <= price_notice",
+   "outcome": "can_leave",
+   "value": "true"
+  },
+  {
+   "id": "R11",
+   "clause": "8",
+   "quote": "renews for another year unless the Customer cancels at least 60 days before the renewal date",
+   "title": "Too late, or price not yet known",
+   "when": "cancel_notice < 60 or cancel_notice > price_notice",
+   "outcome": "can_leave",
+   "value": "false"
+  }
+ ],
+ "assumptions": [
+  {
+   "expr": "planned <= outage",
+   "why": "Planned maintenance is part of the time the service was down"
+  },
+  {
+   "expr": "report_day <= 15",
+   "why": "The report comes within 15 days",
+   "clause": "7"
+  },
+  {
+   "expr": "price_notice >= 30",
+   "why": "The new price is told at least 30 days before renewal",
+   "clause": "9"
+  }
+ ],
+ "expectations": [
+  {
+   "fact": "outage",
+   "outcome": "credit",
+   "direction": "up",
+   "why": "More downtime should never mean less credit"
+  }
+ ],
+ "skipped": [
+  {
+   "clause": "10",
+   "why": "Limits remedies; nothing to calculate"
+  },
+  {
+   "clause": "11",
+   "why": "Lets Corvid change the service; nothing to calculate"
+  }
+ ]
+}

@@ -1,0 +1,12 @@
+=== Corvid Cloud Service Agreement
+1. Corvid keeps the service available for at least 99.9% of each month. A month counts as 43,200 minutes.
+2. Planned maintenance is not counted as downtime. Corvid decides what is planned maintenance.
+3. When availability is below 99.9% but at least 99%, the Customer earns a credit of 10% of the monthly fee.
+4. When availability is below 99% and above 95%, the credit is 25% of the monthly fee.
+5. When availability is below 95%, the credit is 50% of the monthly fee.
+6. A credit is given only if the Customer files a claim within 7 days after the month ends and attaches the availability report. Late or incomplete claims earn nothing.
+7. Corvid issues the availability report within 15 days after the month ends.
+8. The agreement renews for another year unless the Customer cancels at least 60 days before the renewal date.
+9. Corvid may raise the price at renewal. It will tell the Customer the new price at least 30 days before the renewal date.
+10. Credits are the only remedy for downtime.
+11. Corvid may modify the features of the service at any time.

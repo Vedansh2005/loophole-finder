@@ -1,0 +1,10 @@
+z3-solver==4.13.4.0  # newer builds were blocked by Windows Smart App Control when this was written
+anthropic>=2.24
+fastapi>=0.168
+uvicorn>=0.58
+pydantic>=2.14
+python-multipart>=0.0.37
+pypdf>=7.4
+python-docx>=1.2
+pytest>=9.2
+httpx>=0.29

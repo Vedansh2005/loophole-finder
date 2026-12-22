@@ -1,0 +1,299 @@
+{
+ "title": "Offer letter and employee handbook",
+ "kind": "Offer letter",
+ "parties": [
+  "Employee",
+  "Company"
+ ],
+ "facts": [
+  {
+   "name": "day",
+   "label": "Days worked when employment ends",
+   "type": "number",
+   "unit": "days",
+   "max": 3650.0,
+   "typical": "700",
+   "controlled_by": "Company"
+  },
+  {
+   "name": "rating",
+   "label": "Performance rating",
+   "type": "number",
+   "min": 1.0,
+   "max": 5.0,
+   "typical": "3",
+   "controlled_by": "Company"
+  },
+  {
+   "name": "on_rolls",
+   "label": "On the rolls on 31 March",
+   "type": "boolean",
+   "typical": "true",
+   "controlled_by": "Company"
+  },
+  {
+   "name": "leave_days",
+   "label": "Leave taken in a row",
+   "type": "number",
+   "unit": "days",
+   "min": 1.0,
+   "max": 60.0,
+   "typical": "2",
+   "controlled_by": "Employee",
+   "splittable": true
+  },
+  {
+   "name": "unused",
+   "label": "Unused leave on leaving",
+   "type": "number",
+   "unit": "days",
+   "max": 60.0,
+   "typical": "10",
+   "controlled_by": "Employee"
+  },
+  {
+   "name": "sick_days",
+   "label": "Sick leave taken",
+   "type": "number",
+   "unit": "days",
+   "min": 1.0,
+   "max": 60.0,
+   "typical": "1",
+   "controlled_by": "Employee"
+  }
+ ],
+ "outcomes": [
+  {
+   "name": "repay",
+   "label": "Joining bonus to repay",
+   "type": "number",
+   "unit": "₹",
+   "party": "Employee",
+   "better": "lower"
+  },
+  {
+   "name": "bonus",
+   "label": "Performance bonus",
+   "type": "number",
+   "unit": "₹",
+   "party": "Employee",
+   "better": "higher"
+  },
+  {
+   "name": "notice_you",
+   "label": "Notice the Employee must give",
+   "type": "number",
+   "unit": "days",
+   "party": "Employee",
+   "better": "lower"
+  },
+  {
+   "name": "notice_company",
+   "label": "Notice the Company must give",
+   "type": "number",
+   "unit": "days",
+   "party": "Company",
+   "better": "lower",
+   "mirror_of": "notice_you"
+  },
+  {
+   "name": "home_days",
+   "label": "Days a week from home",
+   "type": "number",
+   "unit": "days",
+   "party": "Employee",
+   "better": "higher"
+  },
+  {
+   "name": "approval",
+   "label": "Leave needs approval",
+   "type": "boolean",
+   "party": "Employee",
+   "better": "lower"
+  },
+  {
+   "name": "leave_pay",
+   "label": "Payment for unused leave",
+   "type": "number",
+   "unit": "₹",
+   "party": "Employee",
+   "better": "higher"
+  },
+  {
+   "name": "certificate",
+   "label": "Medical certificate needed",
+   "type": "boolean",
+   "party": "Employee",
+   "better": "lower"
+  }
+ ],
+ "rules": [
+  {
+   "id": "R1",
+   "clause": "A:2",
+   "quote": "If your employment ends for any reason before you complete 365 days, you must repay the whole joining bonus",
+   "title": "Repay everything before 365 days",
+   "when": "day < 365",
+   "outcome": "repay",
+   "value": "200000"
+  },
+  {
+   "id": "R2",
+   "clause": "A:2",
+   "quote": "before you complete 365 days",
+   "title": "Nothing to repay from day 365",
+   "when": "day >= 365",
+   "outcome": "repay",
+   "value": "0"
+  },
+  {
+   "id": "R3",
+   "clause": "A:3",
+   "quote": "rated 3 or above and are on the rolls on 31 March",
+   "title": "Bonus for rating 3 and above",
+   "when": "rating >= 3 and on_rolls",
+   "outcome": "bonus",
+   "value": "120000"
+  },
+  {
+   "id": "R4",
+   "clause": "A:3",
+   "quote": "No bonus is paid to anyone else",
+   "title": "No bonus otherwise",
+   "when": "rating < 3 or not on_rolls",
+   "outcome": "bonus",
+   "value": "0"
+  },
+  {
+   "id": "R5",
+   "clause": "A:4",
+   "quote": "you must give 30 days' notice to leave",
+   "title": "30 days' notice in probation",
+   "when": "day <= 180",
+   "outcome": "notice_you",
+   "value": "30"
+  },
+  {
+   "id": "R6",
+   "clause": "A:4",
+   "quote": "the Company may end your employment with 7 days' notice",
+   "title": "Company gives 7 days in probation",
+   "when": "day <= 180",
+   "outcome": "notice_company",
+   "value": "7"
+  },
+  {
+   "id": "R7",
+   "clause": "A:5",
+   "quote": "After probation you must give 90 days' notice to leave",
+   "title": "90 days' notice after probation",
+   "when": "day > 180",
+   "outcome": "notice_you",
+   "value": "90"
+  },
+  {
+   "id": "R8",
+   "clause": "A:5",
+   "quote": "The Company may end your employment with 30 days' notice",
+   "title": "Company gives 30 days after probation",
+   "when": "day > 180",
+   "outcome": "notice_company",
+   "value": "30"
+  },
+  {
+   "id": "R9",
+   "clause": "B:1",
+   "quote": "serve a notice period of 60 days when they resign",
+   "title": "60 days' notice after probation",
+   "when": "day > 180",
+   "outcome": "notice_you",
+   "value": "60"
+  },
+  {
+   "id": "R10",
+   "clause": "A:6",
+   "quote": "with no days from home",
+   "title": "No days from home",
+   "outcome": "home_days",
+   "value": "0"
+  },
+  {
+   "id": "R11",
+   "clause": "B:2",
+   "quote": "may work from home up to 2 days a week",
+   "title": "Two days from home",
+   "outcome": "home_days",
+   "value": "2"
+  },
+  {
+   "id": "R12",
+   "clause": "B:3",
+   "quote": "Leave of up to 3 days in a row needs no approval",
+   "title": "Short leave needs no approval",
+   "when": "leave_days <= 3",
+   "outcome": "approval",
+   "value": "false"
+  },
+  {
+   "id": "R13",
+   "clause": "B:3",
+   "quote": "Leave of more than 3 days needs the manager's approval",
+   "title": "Longer leave needs approval",
+   "when": "leave_days > 3",
+   "outcome": "approval",
+   "value": "true"
+  },
+  {
+   "id": "R14",
+   "clause": "B:4",
+   "quote": "paid at ₹4,000 per day on leaving, up to 30 days",
+   "title": "Unused leave paid up to 30 days",
+   "outcome": "leave_pay",
+   "value": "min(unused, 30) * 4000"
+  },
+  {
+   "id": "R15",
+   "clause": "B:5",
+   "quote": "Sick leave of more than 2 days needs a medical certificate",
+   "title": "Certificate above 2 days",
+   "when": "sick_days > 2",
+   "outcome": "certificate",
+   "value": "true"
+  },
+  {
+   "id": "R16",
+   "clause": "B:5",
+   "quote": "Sick leave of less than 2 days does not",
+   "title": "No certificate below 2 days",
+   "when": "sick_days < 2",
+   "outcome": "certificate",
+   "value": "false"
+  }
+ ],
+ "expectations": [
+  {
+   "fact": "rating",
+   "outcome": "bonus",
+   "direction": "up",
+   "why": "A better rating should never reduce the bonus"
+  }
+ ],
+ "skipped": [
+  {
+   "clause": "A:1",
+   "why": "States the salary; nothing to decide"
+  },
+  {
+   "clause": "A:7",
+   "why": "Leaves it to the Company's judgement"
+  },
+  {
+   "clause": "A:8",
+   "why": "Lets the Company change the terms; nothing to calculate"
+  },
+  {
+   "clause": "B:6",
+   "why": "Points to another document"
+  }
+ ]
+}

@@ -1,0 +1,266 @@
+{
+ "title": "Vidya Sahay Scholarship Scheme",
+ "kind": "Government scheme",
+ "parties": [
+  "Student",
+  "Department"
+ ],
+ "facts": [
+  {
+   "name": "income",
+   "label": "Family income",
+   "type": "number",
+   "unit": "₹",
+   "max": 3000000.0,
+   "typical": "200000",
+   "controlled_by": "Student",
+   "self_declared": true
+  },
+  {
+   "name": "marks",
+   "label": "Marks",
+   "type": "number",
+   "unit": "%",
+   "max": 100.0,
+   "typical": "75"
+  },
+  {
+   "name": "reserved",
+   "label": "Reserved category",
+   "type": "boolean",
+   "typical": "false"
+  },
+  {
+   "name": "hostel",
+   "label": "Lives in a recognised hostel",
+   "type": "boolean",
+   "typical": "false"
+  },
+  {
+   "name": "attendance",
+   "label": "Attendance",
+   "type": "number",
+   "unit": "%",
+   "max": 100.0,
+   "typical": "85"
+  },
+  {
+   "name": "ill",
+   "label": "Says illness caused the short attendance",
+   "type": "boolean",
+   "typical": "false",
+   "controlled_by": "Student",
+   "self_declared": true
+  },
+  {
+   "name": "other_scholarship",
+   "label": "Holds another government scholarship",
+   "type": "boolean",
+   "typical": "false"
+  }
+ ],
+ "outcomes": [
+  {
+   "name": "rate",
+   "label": "Grant rate for this income",
+   "type": "number",
+   "unit": "₹",
+   "party": "Student",
+   "better": "higher"
+  },
+  {
+   "name": "grant",
+   "label": "Grant",
+   "type": "number",
+   "unit": "₹",
+   "party": "Student",
+   "better": "higher"
+  },
+  {
+   "name": "released",
+   "label": "Payment released",
+   "type": "boolean",
+   "party": "Student",
+   "better": "higher"
+  },
+  {
+   "name": "total",
+   "label": "Money received in the year",
+   "type": "number",
+   "unit": "₹",
+   "party": "Student",
+   "better": "higher",
+   "combine": "sum"
+  }
+ ],
+ "rules": [
+  {
+   "id": "R1",
+   "clause": "1",
+   "quote": "must not be more than ₹8,00,000 per year",
+   "title": "No grant above ₹8 lakh income",
+   "when": "income > 800000",
+   "outcome": "grant",
+   "value": "0",
+   "overrides": [
+    "R6",
+    "R8"
+   ]
+  },
+  {
+   "id": "R2",
+   "clause": "2",
+   "quote": "must have scored at least 60% marks",
+   "title": "No grant below 60% marks",
+   "when": "marks < 60 and not reserved",
+   "outcome": "grant",
+   "value": "0",
+   "overrides": [
+    "R6",
+    "R8"
+   ]
+  },
+  {
+   "id": "R3",
+   "clause": "2",
+   "quote": "A student of a reserved category must have scored at least 50% marks",
+   "title": "No grant below 50% for reserved categories",
+   "when": "marks < 50 and reserved",
+   "outcome": "grant",
+   "value": "0",
+   "overrides": [
+    "R6",
+    "R8"
+   ]
+  },
+  {
+   "id": "R4",
+   "clause": "3",
+   "quote": "a grant of ₹50,000 per year where the family income does not exceed ₹2,50,000",
+   "title": "Full grant up to ₹2.5 lakh income",
+   "when": "income <= 250000",
+   "outcome": "rate",
+   "value": "50000"
+  },
+  {
+   "id": "R5",
+   "clause": "3",
+   "quote": "₹30,000 per year where the family income is higher",
+   "title": "Smaller grant above ₹2.5 lakh income",
+   "when": "income > 250000",
+   "outcome": "rate",
+   "value": "30000"
+  },
+  {
+   "id": "R6",
+   "clause": "3",
+   "quote": "A student who meets the conditions above receives a grant",
+   "title": "Grant for those who qualify",
+   "outcome": "grant",
+   "value": "rate"
+  },
+  {
+   "id": "R7",
+   "clause": "8",
+   "quote": "is not eligible under this scheme",
+   "title": "No grant alongside another scholarship",
+   "when": "other_scholarship",
+   "outcome": "grant",
+   "value": "0",
+   "overrides": [
+    "R6"
+   ]
+  },
+  {
+   "id": "R8",
+   "clause": "9",
+   "quote": "may draw one-half of the grant in clause 3",
+   "title": "Half grant alongside another scholarship",
+   "when": "other_scholarship",
+   "outcome": "grant",
+   "value": "rate * 0.5",
+   "overrides": [
+    "R6"
+   ]
+  },
+  {
+   "id": "R9",
+   "clause": "6",
+   "quote": "Payment is released to students with attendance of 75% or more",
+   "title": "Released at 75% attendance",
+   "when": "attendance >= 75",
+   "outcome": "released",
+   "value": "true"
+  },
+  {
+   "id": "R10",
+   "clause": "6",
+   "quote": "Payment is stopped for students with attendance below 65%",
+   "title": "Stopped below 65% attendance",
+   "when": "attendance < 65",
+   "outcome": "released",
+   "value": "false"
+  },
+  {
+   "id": "R11",
+   "clause": "7",
+   "quote": "is treated as having enough attendance",
+   "title": "Illness excuses short attendance",
+   "when": "ill",
+   "outcome": "released",
+   "value": "true",
+   "overrides": [
+    "R10"
+   ]
+  },
+  {
+   "id": "R12",
+   "clause": "3",
+   "quote": "receives a grant",
+   "title": "Grant is paid",
+   "when": "released",
+   "outcome": "total",
+   "value": "grant"
+  },
+  {
+   "id": "R13",
+   "clause": "4",
+   "quote": "receives a further ₹12,000 per year",
+   "title": "Hostel allowance",
+   "when": "released and hostel and grant > 0",
+   "outcome": "total",
+   "value": "12000"
+  },
+  {
+   "id": "R14",
+   "clause": "5",
+   "quote": "receives a merit award of ₹20,000 per year in addition",
+   "title": "Merit award",
+   "when": "released and marks > 90 and grant > 0",
+   "outcome": "total",
+   "value": "20000"
+  }
+ ],
+ "expectations": [
+  {
+   "fact": "marks",
+   "outcome": "total",
+   "direction": "up",
+   "why": "Better marks should never reduce the money"
+  }
+ ],
+ "skipped": [
+  {
+   "clause": "10",
+   "why": "Says how income is reported; used to mark income as self-declared"
+  },
+  {
+   "clause": "11",
+   "why": "Lets the Department change the scheme; nothing to calculate"
+  },
+  {
+   "clause": "12",
+   "why": "Leaves disputes to the Department's judgement"
+  }
+ ]
+}

@@ -1,0 +1,12 @@
+=== Kartly Returns and Refunds
+1. Items may be returned within 30 days of delivery for a full refund.
+2. Items returned between 30 and 45 days after delivery receive store credit.
+3. Items bought on sale are final and cannot be returned.
+4. Faulty items may be returned within one year of delivery for a full refund.
+5. No returns are accepted after 45 days.
+6. Orders worth more than ₹5,000 carry a restocking fee of 10% when returned.
+7. The customer pays ₹99 for return shipping. This is waived for faulty items.
+8. We send back the price paid less any restocking fee and return shipping, as a refund or as credit. Nothing is sent back for a return we cannot accept.
+9. The customer gives the reason for the return on the returns form.
+10. Refunds are processed as soon as possible after the item reaches us in satisfactory condition.
+11. Kartly may change this policy at any time without notice.
